@@ -1,6 +1,8 @@
 package es.aula;
 
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
 import java.util.List;
 /*
 
@@ -52,42 +54,51 @@ a cada actor con una pelicula diferente cada vez que salga.
 */
 
 public class ActividadActores {
-public static void main(String[] args) {
-    
-try(EntityManagerFactory emf = Persistence.createEntityManagerFactory("aulaPU");
-        EntityManager em = emf.createEntityManager()){
-      
-    Actor actor  = em.find(Actor.class, 1);
-    if (actor == null){
-      System.out.println("No existe el actor con ID 1");
-    }else{
-      System.out.println("Nombre: "+actor.getFirstName()+", apellido: "+actor.getLastName()); //comrpuebo que existe el actor
-      
-    }
-    List<Actor>actores = em.createQuery(""" 
-      select a from Actor a
-      order by a.id
-      """,Actor.class)
-      //Estas lineas de aqui, actuan como
-      //un preparedStatement, si se necesita poner algun parametro
-      //se usa ".setParameter(nombre, valor)"
-      //y en el ps se pone en vez de las ?, se pone un :{nombre}
-      .getResultList();
-      
-      for(Actor a :actores){
-        System.out.println(a.getId()+" | "+a.getFirstName()+" | "+a.getLastName());
-      }
-      System.out.println("Resultados: "+actores.size());
-      
-      em.find(Actor.class, 1);
-      if(actor == null){
+  public static void main(String[] args) {
+
+    try (EntityManagerFactory emf = Persistence.createEntityManagerFactory("aulaPU");
+        EntityManager em = emf.createEntityManager()) {
+      em.setProperty("org.hibernate.readOnly", true);
+      Actor actor = em.find(Actor.class, 1);
+      if (actor == null) {
         System.out.println("No existe el actor con ID 1");
-      }else{
-        System.out.println("Nombre: "+actor.getFirstName()+", apellido: "+actor.getLastName()); //comrpuebo que existe el actor
+      } else {
+        System.out.println("Nombre: " + actor.getFirstName() + ", apellido: " + actor.getLastName()); // comrpuebo que
+                                                                                                      // existe el actor
+
+      }
+      List<Actor> actores = em.createQuery("""
+          select a from Actor a
+          order by a.id
+          """, Actor.class)
+          // Estas lineas de aqui, actuan como
+          // un preparedStatement, si se necesita poner algun parametro
+          // se usa ".setParameter(nombre, valor)"
+          // y en el ps se pone en vez de las ?, se pone un :{nombre}
+          .getResultList();
+
+      for (Actor a : actores) {
+        System.out.println(a.getId() + " | " + a.getFirstName() + " | " + a.getLastName());
+      }
+      System.out.println("Resultados: " + actores.size());
+
+      Actor actor1 = em.find(Actor.class, 1);
+      if (actor1 == null) {
+        System.out.println("No existe el actor con ID 1");
+      } else {
+        System.out.println("Nombre: " + actor1.getFirstName() + ", apellido: " + actor1.getLastName()); // comrpuebo que
+                                                                                                        // existe el
+                                                                                                        // actor
+        List<Film> peliculas = actor1.getFilms(); // guardo todas las peliculas del actor en la lista
+        ArrayList<String> titulos = new ArrayList<>(); // creo un arraylist de strings para guardar todos los titulos
+        peliculas.forEach(p -> titulos.add(p.getTitle())); // recorro la lista de peliculas para guardar en titulos los
+                                                           // titulos de las peliculas.
+        titulos.sort(String::compareToIgnoreCase);
+        titulos.forEach(t -> System.out.println("- " + t));
+        System.out.println("Total de peliculas: " + titulos.size());
       }
 
-      
     }
 
-}
+  }
 }

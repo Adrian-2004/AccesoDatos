@@ -1,8 +1,8 @@
 package com.Examen1;
 
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.util.Scanner;
+// import java.sql.Connection;
+// import java.sql.SQLException;
+// import java.util.Scanner;
 
 public class Producto {
 private int id;

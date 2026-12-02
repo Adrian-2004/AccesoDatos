@@ -34,6 +34,10 @@ private String last_name;
  @Column (name="last_update")
  private Instant last_update;
 
+/*
+ * La columna 'film_id' enlaza con la entidad Film,  mientras que la columna actor_id enlaza con la entidad Actor
+ */
+
 @ManyToMany
 @JoinTable(
     name = "film_actor",
